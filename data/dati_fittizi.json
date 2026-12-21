@@ -1,0 +1,28 @@
+{
+  "erp_ordini": {
+    "OC-0142": { "stato": "In lavorazione", "data_consegna_promessa": "2027-01-15" },
+    "OC-0143": { "stato": "Spedito", "data_consegna_promessa": "2027-01-08" },
+    "OC-0144": { "stato": "In attesa materiali", "data_consegna_promessa": "2026-12-29" }
+  },
+  "wms_giacenze": {
+    "ART-035": { "nome": "Boccole in ottone", "quantita_disponibile": 120, "ubicazione": "Scaffale B-04" },
+    "ART-036": { "nome": "Cuscinetti a sfera 6204", "quantita_disponibile": 45, "ubicazione": "Scaffale A-12" },
+    "ART-040": { "nome": "Guarnizioni Viton", "quantita_disponibile": 0, "ubicazione": "Scaffale C-02" }
+  },
+  "mes_produzione": [
+    { "macchina": "CNC-07", "ordine_produzione": "OP-0782", "fase": "Tornitura", "pezzi_lavorati": 45 },
+    { "macchina": "CNC-08", "ordine_produzione": "OP-0790", "fase": "Fresatura", "pezzi_lavorati": 18 },
+    { "macchina": "CNC-07", "ordine_produzione": "OP-0795", "fase": "Controllo qualità", "pezzi_lavorati": 60 },
+    { "macchina": "CNC-05", "ordine_produzione": "OP-0801", "fase": "Finitura", "pezzi_lavorati": 30 }
+  ],
+  "cmms_interventi": {
+    "CNC-07": { "intervento_aperto": true, "stato": "In attesa ricambio" },
+    "CNC-08": { "intervento_aperto": false, "stato": "Nessun intervento aperto" },
+    "CNC-05": { "intervento_aperto": true, "stato": "Manutenzione programmata in corso" }
+  },
+  "corriere_tracking": {
+    "TRK-0417": { "ultimo_evento": "In transito hub Bologna", "consegna_stimata": "2026-12-23" },
+    "TRK-0418": { "ultimo_evento": "In consegna", "consegna_stimata": "2026-12-22" },
+    "TRK-0419": { "ultimo_evento": "Consegnato al destinatario", "consegna_stimata": "2026-12-19" }
+  }
+}
