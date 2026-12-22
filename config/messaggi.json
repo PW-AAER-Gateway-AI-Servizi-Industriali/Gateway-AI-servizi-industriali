@@ -1,0 +1,16 @@
+{
+  "RICHIESTA_NON_VALIDA": "La richiesta deve essere un JSON valido con il campo testo.",
+  "CREDENZIALI_NON_VALIDE": "Nome utente o password non validi.",
+  "TOKEN_NON_VALIDO": "Token mancante, scaduto o non valido.",
+  "FUORI_AMBITO": "La domanda non riguarda i sistemi aziendali consultabili.",
+  "MODIFICA_NON_AMMESSA": "Non è possibile modificare dati: i sistemi sono in sola consultazione.",
+  "MANIPOLAZIONE": "Richiesta bloccata per tentativo di aggirare le regole.",
+  "RUOLO_NON_AUTORIZZATO": "Il tuo ruolo non è autorizzato a consultare questo sistema.",
+  "NESSUN_DATO": "Nessun dato trovato per il codice indicato.",
+  "CODICE_MANCANTE": "Indica nella domanda un codice valido (es. OC-0142, ART-035, CNC-07, OP-0782, TRK-0417).",
+  "CODICI_MULTIPLI": "La domanda contiene più codici dello stesso tipo: fai una domanda alla volta.",
+  "QUOTA_ESAURITA": "Hai superato la quota massima di richieste disponibile.",
+  "TROPPI_TENTATIVI": "Troppi tentativi di accesso falliti. Riprova più tardi.",
+  "VALUTATORE_NON_DISPONIBILE": "Il servizio di valutazione non è al momento disponibile.",
+  "SERVIZIO_NON_DISPONIBILE": "Il sistema richiesto non risponde."
+}
