@@ -8,7 +8,7 @@ from werkzeug.exceptions import HTTPException, RequestEntityTooLarge
 
 from .clients import ModelClient, ServiceClient
 from .config import ROOT, Settings
-from .policy import Rejected, preliminary, validate_decision
+from .policy import Rejected, validate_decision
 from .security import issue_token, token_username
 from .store import PostgresStore
 
@@ -78,7 +78,7 @@ def create_app(settings=None, store=None, model=None, services=None):
 
     @app.after_request
     def finish_audit(response):
-        endpoint = request.path if request.path in {"/login", "/consulta"} else "sconosciuto"
+        endpoint = request.path if request.path in {"/login", "/richieste"} else "sconosciuto"
         try:
             store.audit(g.request_id, g.username, endpoint, response.status_code, g.reason, g.api,
                         int((time.monotonic() - g.started) * 1000))
@@ -104,7 +104,7 @@ def create_app(settings=None, store=None, model=None, services=None):
         return jsonify(token=issue_token(username, settings.token_secret, settings.token_seconds),
                        tipo="Bearer", scadenza_secondi=settings.token_seconds, ruolo=role)
 
-    @app.post("/consulta", provide_automatic_options=False)
+    @app.post("/richieste", provide_automatic_options=False)
     def consult():
         authorization = request.headers.get("authorization", "")
         scheme, _, token = authorization.partition(" ")
@@ -121,12 +121,11 @@ def create_app(settings=None, store=None, model=None, services=None):
             raise Rejected("RICHIESTA_NON_VALIDA", 400)
         if not store.consume_quota(username, settings.hourly_quota):
             raise Rejected("QUOTA_ESAURITA", 429)
-        found = preliminary(text)
         decision = model.evaluate(text, role)
         permissions = store.permissions(role)
-        api, codes = validate_decision(decision, found, role, permissions)
+        api, codes = validate_decision(decision, text, role, permissions)
         g.api = api
-        data = services.consult(api, codes)
+        data = services.consult(api, codes, g.request_id)
         return jsonify(request_id=str(g.request_id), api=api, dati=data)
 
     return app

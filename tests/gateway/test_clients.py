@@ -27,23 +27,25 @@ class ClientTests(unittest.TestCase):
             self.assertIn("regola di prova", body["messages"][0]["content"])
             self.assertEqual(json.loads(body["messages"][1]["content"]),
                              {"ruolo": "Commerciale", "domanda": "Stato OC-0142?"})
-            return httpx.Response(200, json={"message": {"content": json.dumps({"esito": "BLOCCA"})}})
+            return httpx.Response(200, json={"message": {"content": json.dumps({"azione": "blocca"})}})
 
         with self.transport(handler):
             result = ModelClient(self.settings, "regola di prova").evaluate("Stato OC-0142?", "Commerciale")
-        self.assertEqual(result, {"esito": "BLOCCA"})
+        self.assertEqual(result, {"azione": "blocca"})
 
     def test_service_receives_only_validated_codes(self):
         def handler(request):
-            self.assertEqual(request.method, "GET")
+            self.assertEqual(request.method, "POST")
             self.assertEqual(request.url.host, "erp")
-            self.assertEqual(request.url.path, "/consultazione")
-            self.assertEqual(dict(request.url.params), {"oc": "OC-0142"})
-            self.assertEqual(request.content, b"")
-            return httpx.Response(200, json={"stato": "Spedito"})
+            self.assertEqual(request.url.path, "/input")
+            self.assertEqual(dict(request.url.params), {})
+            self.assertEqual(json.loads(request.content), {
+                "id_richiesta": "request-123", "parametri": {"ordine_cliente": "OC-0142"}
+            })
+            return httpx.Response(200, json={"risposta": {"stato": "Spedito"}})
 
         with self.transport(handler):
-            result = ServiceClient(self.settings).consult("erp_ordini", {"OC": "OC-0142"})
+            result = ServiceClient(self.settings).consult("erp_ordini", {"ordine_cliente": "OC-0142"}, "request-123")
         self.assertEqual(result, {"stato": "Spedito"})
 
     def test_redirect_is_not_followed(self):
@@ -52,12 +54,12 @@ class ClientTests(unittest.TestCase):
             return httpx.Response(302, headers={"Location": "http://other/"})
 
         with self.transport(handler), self.assertRaises(Rejected) as caught:
-            ServiceClient(self.settings).consult("erp_ordini", {"OC": "OC-0142"})
+            ServiceClient(self.settings).consult("erp_ordini", {"ordine_cliente": "OC-0142"}, "request-123")
         self.assertEqual(caught.exception.reason, "SERVIZIO_NON_DISPONIBILE")
 
     def test_missing_data_and_invalid_model(self):
         with self.transport(lambda request: httpx.Response(404)), self.assertRaises(Rejected) as caught:
-            ServiceClient(self.settings).consult("erp_ordini", {"OC": "OC-0142"})
+            ServiceClient(self.settings).consult("erp_ordini", {"ordine_cliente": "OC-0142"}, "request-123")
         self.assertEqual(caught.exception.reason, "NESSUN_DATO")
         with self.transport(lambda request: httpx.Response(200, json={"message": {"content": "invalid"}})):
             with self.assertRaises(Rejected) as caught:
